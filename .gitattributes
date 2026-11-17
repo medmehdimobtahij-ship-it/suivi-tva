@@ -1,0 +1,3 @@
+# Scripts de lancement : fins de ligne de leur système, quel que soit le poste qui les récupère
+*.sh text eol=lf
+*.bat text eol=crlf

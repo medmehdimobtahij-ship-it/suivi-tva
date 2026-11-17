@@ -1,0 +1,7 @@
+﻿SIREN;Dossier;Régime TVA;Jour limite;Activité;Suivi par;Contact;E-mail;Téléphone;Lien
+000001016;BOULANGERIE DU MARCHÉ EXEMPLE;CA3 mensuelle;19;Boulangerie;;Lucie Martin;contact@boulangerie-marche.test;01 00 00 01 01;
+000001024;GARAGE DU CENTRE EXEMPLE;Réel normal;21;Entretien automobile;;Omar Haddad;garage@centre-exemple.test;01 00 00 01 02;
+000001032;STUDIO CRÉATIF EXEMPLE;CA3 trimestrielle;24;Studio graphique;;;studio@creatif-exemple.test;;
+000001040;FLEURISTE DES QUAIS EXEMPLE;Réel simplifié;;Fleuriste;;Anne Roux;;;
+000001057;CABINET DE KINÉ EXEMPLE;Franchise;;Kinésithérapie;;;;;
+000001065;TRAITEUR EXEMPLE;CA3;15;Traiteur;;Julien Blanc;julien@traiteur-exemple.test;01 00 00 01 06;https://logiciel-comptable.exemple/dossiers/106

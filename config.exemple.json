@@ -1,0 +1,19 @@
+{
+  "_lisez_moi": "Copiez ce fichier en config.json (ignoré par git) et adaptez-le. Chaque clé peut aussi venir d'une variable d'environnement SUIVI_TVA_<CLE en majuscules> (ex. SUIVI_TVA_COMPTES). Seul « comptes » est nécessaire : tout le reste est facultatif. Toutes les valeurs ci-dessous sont des exemples.",
+  "demo": false,
+  "cabinet_nom": "Cabinet Exemple",
+  "comptes": "claire:Claire Moreau,paul:Paul Bernard",
+  "domaine": "",
+  "microsoft_client_id": "",
+  "microsoft_secret": "",
+  "pdf_sharepoint": "",
+  "pennylane_jeton": "",
+  "_aide": {
+    "comptes": "Équipe : « identifiant:Nom affiché » séparés par des virgules. Puis : php outils/initialiser.php (mots de passe provisoires).",
+    "domaine": "Domaine des adresses Microsoft du cabinet (ex. cabinet-exemple.fr) : chaque compte se lie tout seul à sa première connexion Microsoft. Vide : chacun lie le sien dans Paramètres.",
+    "microsoft_client_id": "Application déclarée dans Microsoft Entra (URI de redirection : l'adresse du site). Vide : connexion par mot de passe seulement.",
+    "microsoft_secret": "Seulement si l'adresse du site est déclarée en plateforme « Web » dans Microsoft Entra.",
+    "pdf_sharepoint": "Adresse web du dossier SharePoint où ComptaZap sauvegarde ses dossiers clients (ex. https://exemple.sharepoint.com/sites/cabinet/Documents partages/SAUVEGARDE COMPTAZAP). Demande la connexion Microsoft.",
+    "pennylane_jeton": "Jeton API cabinet de Pennylane (lecture) : bouton « Ouvrir dans Pennylane » sur chaque dossier retrouvé par son SIREN."
+  }
+}

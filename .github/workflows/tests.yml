@@ -1,0 +1,21 @@
+# Tests de bout en bout : vrai serveur PHP, données temporaires, faux Microsoft / SharePoint / Pennylane (voir tests/commun.py).
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: windows-latest  # le suivi tourne sur les postes Windows du cabinet (ComptaZap est un logiciel Windows)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, openssl, mbstring
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pytest requests cryptography
+      - run: python -m pytest tests -q
