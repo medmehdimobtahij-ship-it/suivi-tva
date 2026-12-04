@@ -2,6 +2,8 @@
 
 [![Tests](https://github.com/medmehdimobtahij-ship-it/suivi-tva/actions/workflows/tests.yml/badge.svg)](https://github.com/medmehdimobtahij-ship-it/suivi-tva/actions/workflows/tests.yml)
 
+**[▶ Try the live demo](https://suivi-tva-demo.pages.dev)** · runs entirely in your browser (PHP compiled to WebAssembly), with fictitious data: nothing is sent or saved.
+
 Every month, an accounting firm has to know which clients must file which VAT return, by which date, and who on the team is on it.
 In practice that lives in a spreadsheet nobody keeps up to date, and you find out a return was late when the penalty letter arrives.
 
