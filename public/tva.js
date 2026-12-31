@@ -70,8 +70,8 @@ async function changerMoisTva(mois) {
 }
 
 const filtresTva = {
-  a_faire: (l) => !l.fait && !l.plus_suivi,
-  urgents: (l) => !l.fait && !l.plus_suivi && l.priorite === "urgent",
+  a_faire: (l) => !l.fait && !l.depose && !l.plus_suivi,
+  urgents: (l) => !l.fait && !l.depose && !l.plus_suivi && l.priorite === "urgent",
   retard: (l) => l.alerte === "retard" && !l.plus_suivi,
   declarees: (l) => l.fait,
   tous: () => true,
@@ -92,7 +92,7 @@ function remplirTva(doux = false) {
   $("#info-tva").textContent = d.sources?.length
     ? "ComptaZap : " + d.sources.map((x) => `${prenom(x.par || d.personnes[x.personne] || x.personne)} le ${dateFr(x.recu_le)} à ${heureFr(x.recu_le)}`).join(" · ")
     : "";
-  entete([chiffre(`${c.declarees}/${c.total}`, "déclarées", "vert"), c.retard ? chiffre(c.retard, "en retard", "rouge") : "",
+  entete([chiffre(`${c.declarees}/${c.total}`, "déclarées", "vert"), c.deposees ? chiffre(c.deposees, "déclarées, en attente", "vert") : "", c.retard ? chiffre(c.retard, "en retard", "rouge") : "",
     c.bientot ? chiffre(c.bientot, "échéance dans 3 jours", "orange") : "", chiffre(c.urgentes, "urgents", "violet"),
     c.attente ? chiffre(c.attente, "en attente de pièces") : ""].join(""));
   $("#avancement-tva").innerHTML = c.par_personne.map((p) => `<span class="pastille" title="Déclarations du mois suivies par ${echap(p.nom)}">
@@ -570,7 +570,11 @@ async function envoyerCz(fichiers, etat = () => {}) {
   etat("Lecture des bases de ComptaZap…");
   const d = await lireComptaZap(fichiers);
   etat(`Envoi : ${d.obligations.length} dossiers, ${d.declarations.length} déclarations…`);
-  const r = await api("POST", "/api/tva/import", d);
+  const r = await api("POST", "/api/tva/import", d).catch(async (e) => {
+    if (e.action !== "confirmer_import") throw e;
+    if (!await confirmer({ titre: "Import incomplet ?", texte: echap(e.message), oui: "Remplacer quand même", danger: true })) throw e;
+    return api("POST", "/api/tva/import", { ...d, confirme: true });
+  });
   noterCzImporte();
   toast(`ComptaZap importé : ${r.dossiers} dossiers, ${r.declarations} déclarations.`, { duree: 4500 });
   if (S.page === "tva") { await chargerTva(); remplirTva(true); }

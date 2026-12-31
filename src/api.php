@@ -263,7 +263,8 @@ final class Api
             'chiffres' => ['total' => count($suivies), 'declarees' => count(array_filter($suivies, fn($l) => $l['fait'])),
                 'retard' => count(array_filter($suivies, fn($l) => $l['alerte'] === 'retard')),
                 'bientot' => count(array_filter($suivies, fn($l) => $l['alerte'] === 'bientot')),
-                'urgentes' => count(array_filter($suivies, fn($l) => !$l['fait'] && $l['priorite'] === 'urgent')),
+                'urgentes' => count(array_filter($suivies, fn($l) => !$l['fait'] && !$l['depose'] && $l['priorite'] === 'urgent')),
+                'deposees' => count(array_filter($suivies, fn($l) => $l['depose'])),
                 'attente' => count(array_filter($suivies, fn($l) => !$l['fait'] && $l['statut'] === 'attente_pieces')),
                 'plus_suivis' => count($lignes) - count($suivies), 'par_personne' => $par_personne]];
     }

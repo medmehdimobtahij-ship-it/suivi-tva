@@ -25,7 +25,7 @@ A client with no history uses the day you typed in, or the 24th.
 "Filed" is read from the data, never ticked by hand, so the screen can't say a return is done when it isn't.
 The one exception is a client you added yourself with no filing history: there you mark it filed, and the app records who did it.
 
-On top of that, the team tracks each client month by month: status (to do, to review, waiting for documents, ready), who is on it, priority, and one note per person.
+On top of that, the team tracks each client month by month: status (to do, to review, waiting for documents, ready, filed but not yet visible in the data), who is on it, priority, and one note per person.
 Each edit only saves its own field, so two people can work on the same client at the same time without overwriting each other.
 If someone changed the general note while you were typing, your save is refused and you get their version back. Every change goes into the client's history.
 
@@ -37,6 +37,8 @@ Without it, you import a CSV of clients with their regime and filing day (or pas
 Optional extras: Microsoft sign-in with MFA, a button that opens the PDF of a return from the firm's SharePoint, and an "Open in Pennylane" link per client.
 
 I wrote it in plain PHP 8 and JavaScript, without a framework, so it runs on basic shared hosting.
+
+An import that would suddenly drop more than half the clients or filings is refused until you confirm it, so a half-read database can't wipe the month.
 
 ## Try it
 

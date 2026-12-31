@@ -16,7 +16,10 @@
 declare(strict_types=1);
 
 // Étapes du dossier, dans l'ordre. « Déclaré » ne se choisit pas : il vient seulement de ComptaZap (dépôt vu)
-const TVA_STATUTS = ['a_faire' => 'À faire', 'a_reviser' => 'À réviser', 'attente_pieces' => 'Attente de pièces', 'pret' => 'Prêt à déclarer'];
+const TVA_STATUTS = ['a_faire' => 'À faire', 'a_reviser' => 'À réviser', 'attente_pieces' => 'Attente de pièces', 'pret' => 'Prêt à déclarer',
+    'depose' => 'Déclaré, en attente'];  // déposé sur impots.gouv, pas encore vu dans les données importées : plus d'alerte de retard
+const TVA_BAISSE_MAX = 0.5;    // un import qui perd plus de la moitié des dossiers ou des déclarations est refusé (base lue à moitié)
+const TVA_BAISSE_SEUIL = 10;  // en dessous de 10 lignes avant, pas de contrôle
 const TVA_ANCIENS_STATUTS = ['en_cours' => 'a_reviser', 'declare' => 'pret'];  // statuts d'avant (déjà enregistrés) -> statuts actuels
 const TVA_PRIORITES = ['urgent' => 'Urgent', 'normal' => 'Normal', 'attendre' => 'Peut attendre'];
 const TVA_JOUR_DEFAUT = 24;  // jour limite le plus courant (dossiers sans dépôt passé)
@@ -76,6 +79,15 @@ function tva_importer(array $moi, array $d): array
     }
     if (!$obligations && !$declarations) {
         arret(422, 'Rien de lisible dans ces fichiers : choisissez fiscal.db et clients.db du dossier %APPDATA%\comptazap\data.');
+    }
+    if (empty($d['confirme'])) {
+        $avant = lire_json(tva_chemin('comptazap-' . $moi['identifiant'] . '.json'), []);
+        foreach (['obligations' => [$obligations, 'dossiers'], 'declarations' => [$declarations, 'déclarations']] as $k => [$apres, $quoi]) {
+            $n = count((array)($avant[$k] ?? []));
+            if ($n >= TVA_BAISSE_SEUIL && count($apres) < $n * TVA_BAISSE_MAX) {
+                arret(409, 'Ces fichiers ne donnent plus que ' . count($apres) . " $quoi au lieu de $n : rien n'a été remplacé.", ['action' => 'confirmer_import']);
+            }
+        }
     }
     $donnees = ['recu_le' => maintenant_minutes(), 'par' => $moi['nom'], 'poste' => $texte($d['poste'] ?? '', 80),
         'maj_comptazap' => $texte($d['maj_comptazap'] ?? '', 40), 'obligations' => $obligations, 'declarations' => $declarations,
@@ -558,18 +570,19 @@ function tva_lignes(string $mois, ?string $aujourdhui = null): array
             $jours = jours_entre($aujourdhui, $e['date_limite']);
             $travail = TVA_ANCIENS_STATUTS[$fiche['statut'] ?? ''] ?? ($fiche['statut'] ?? 'a_faire');
             $fait = (bool)$depot;
+            $depose = !$fait && $travail === 'depose';
             $lignes[] = $commun + ['cle' => "$siren:{$e['type']}", 'type' => $e['type'],
                 'libelle' => $e['libelle'], 'date_limite' => $e['date_limite'], 'jours' => $jours, 'depot' => $depot, 'manuel' => $manuel,
-                'alerte' => $depot ? ($depot['en_retard'] ? 'deposee_en_retard' : null) : ($jours < 0 ? 'retard' : ($jours <= 3 ? 'bientot' : null)),
-                'statut' => $depot ? 'declare' : $travail, 'statut_travail' => $travail, 'fait' => $fait,
+                'alerte' => $depot ? ($depot['en_retard'] ? 'deposee_en_retard' : null) : ($depose ? null : ($jours < 0 ? 'retard' : ($jours <= 3 ? 'bientot' : null))),
+                'statut' => $depot ? 'declare' : $travail, 'statut_travail' => $travail, 'fait' => $fait, 'depose' => $depose,
                 'qui' => $fiche['qui'] ?? ($dossier['qui'] ?? ''), 'qui_mois' => $fiche['qui'] ?? null, 'priorite' => $fiche['priorite'] ?? 'normal',
                 'remarque' => $fiche['remarque'] ?? null, 'notes' => (object)array_filter($fiche['notes'] ?? [], fn($n) => ($n['texte'] ?? '') !== ''),
                 'maj' => $fiche['maj'] ?? null];
         }
     }
     $rang = ['urgent' => 0, 'normal' => 1, 'attendre' => 2];
-    usort($lignes, fn($a, $b) => [$a['fait'], $rang[$a['priorite']] ?? 1, $a['date_limite'], $a['nom']]
-        <=> [$b['fait'], $rang[$b['priorite']] ?? 1, $b['date_limite'], $b['nom']]);
+    usort($lignes, fn($a, $b) => [$a['fait'] || $a['depose'], $rang[$a['priorite']] ?? 1, $a['date_limite'], $a['nom']]
+        <=> [$b['fait'] || $b['depose'], $rang[$b['priorite']] ?? 1, $b['date_limite'], $b['nom']]);
     usort($sans, fn($a, $b) => strcmp($a['nom'], $b['nom']));
     return [$lignes, $donnees, $sans];
 }

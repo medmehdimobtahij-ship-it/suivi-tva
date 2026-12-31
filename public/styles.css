@@ -358,6 +358,8 @@ label.btn { cursor: pointer; }
 [data-statut="a_reviser"] { --c: var(--brand); --f: var(--brand-soft); }
 [data-statut="attente_pieces"] { --c: var(--orange); --f: var(--orange-soft); }
 [data-statut="pret"] { --c: var(--blue); --f: var(--blue-soft); }
+[data-statut="depose"] { --c: var(--green); --f: transparent; }
+.statut-tva[data-statut="depose"] { border: 1px dashed var(--green); }
 [data-statut="declare"] { --c: var(--green); --f: var(--green-soft); }
 .table-tva tbody tr td:first-child { box-shadow: inset 3px 0 0 var(--c, transparent); }
 .table-tva tbody tr[data-statut="a_faire"] td:first-child { box-shadow: inset 3px 0 0 var(--strong); }
@@ -412,8 +414,8 @@ label.btn { cursor: pointer; }
 .historique-tva > summary .doux { font-weight: 500; letter-spacing: 0; text-transform: none; }
 .historique-tva[open] { max-height: 220px; overflow-y: auto; }
 .historique-tva[open] > summary { margin-bottom: 6px; }
-.table-tva tbody tr[data-priorite="urgent"]:not([data-statut="declare"]) td { background: color-mix(in srgb, var(--red-soft) 70%, transparent); }
-.table-tva tbody tr[data-priorite="urgent"]:not([data-statut="declare"]) td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+.table-tva tbody tr[data-priorite="urgent"]:not([data-statut="declare"]):not([data-statut="depose"]) td { background: color-mix(in srgb, var(--red-soft) 70%, transparent); }
+.table-tva tbody tr[data-priorite="urgent"]:not([data-statut="declare"]):not([data-statut="depose"]) td:first-child { box-shadow: inset 3px 0 0 var(--red); }
 @media (max-width: 720px) {
   .mois-tva b { min-width: 0; }
   .table-tva td.notes-tva { min-width: 110px; }

@@ -63,6 +63,37 @@ def test_suivi_a_deux_sans_ecrasement(app):
     assert alice.post("/api/tva/suivi", json={**m, "champ": "statut", "valeur": "pret"}).status_code == 403
 
 
+def test_declare_en_attente(app):
+    """« Déclaré, en attente » : plus d'alerte de retard ni d'urgence, mais pas compté comme déclaré ; le dépôt vu l'emporte."""
+    alice = app["connecte"]("alice")
+    o = [{"siren": "111111111", "nom": "SARL UN", "regime": "Minirèel"}]
+    passe = ca3("111111111", "2026-01", "24/02/2026", "10/02/2026 10:00:00")
+    comptazap(app["dossier"], o, [passe])
+    m = {"siren": "111111111", "mois": "2026-03"}
+    assert lignes(alice, "2026-03")["111111111"]["alerte"] == "retard"
+    for champ, valeur in (("priorite", "urgent"), ("statut", "depose")):
+        assert alice.post("/api/tva/suivi", headers=H, json={**m, "champ": champ, "valeur": valeur}).status_code == 200
+    d = alice.get("/api/tva?mois=2026-03").json()
+    l, c = d["lignes"][0], d["chiffres"]
+    assert (l["statut"], l["depose"], l["fait"], l["alerte"]) == ("depose", True, False, None)
+    assert (c["deposees"], c["declarees"], c["retard"], c["urgentes"]) == (1, 0, 0, 0)
+    comptazap(app["dossier"], o, [passe, ca3("111111111", "2026-02", "24/03/2026", "12/03/2026 10:00:00")])
+    l = lignes(alice, "2026-03")["111111111"]
+    assert (l["statut"], l["depose"], l["fait"]) == ("declare", False, True)
+
+
+def test_import_incomplet_refuse(app):
+    """Un import qui perd plus de la moitié des dossiers ne remplace rien, sauf confirmation."""
+    alice = app["connecte"]("alice")
+    tous = [{"siren": f"{n:09d}", "nom": f"SAS {n}", "regime": "Réel normal"} for n in range(1, 13)]
+    envoyer = lambda n, **plus: alice.post("/api/tva/import", headers=H, json={"obligations": tous[:n], "declarations": [], **plus})
+    assert envoyer(12).status_code == 200
+    r = envoyer(5)
+    assert r.status_code == 409 and r.json()["action"] == "confirmer_import" and len(lignes(alice)) == 12
+    assert envoyer(6).status_code == 200
+    assert envoyer(12).status_code == 200 and envoyer(5, confirme=True).status_code == 200 and len(lignes(alice)) == 5
+
+
 def test_import_comptazap_par_le_navigateur(app):
     """Import tel que l'envoie la page (bases ComptaZap lues dans le navigateur) : rangé par personne, fusionné à l'affichage,
     corrections faites dans ComptaZap reprises (régime forcé, rappel écarté)."""
@@ -96,7 +127,7 @@ def test_statuts_et_qui(app):
     alice = app["connecte"]("alice")
     comptazap(app["dossier"], [{"siren": "111111111", "nom": "SARL UN", "regime": "Minirèel"}], [ca3("111111111", "2026-09", "21/10/2026", "07/10/2026 10:00:00")])
     d = alice.get("/api/tva?mois=2026-11").json()
-    assert list(d["statuts"]) == ["a_faire", "a_reviser", "attente_pieces", "pret"] and d["personnes"] == {"alice": "Alice Martin", "karim": "Karim Benali"}
+    assert list(d["statuts"]) == ["a_faire", "a_reviser", "attente_pieces", "pret", "depose"] and d["personnes"] == {"alice": "Alice Martin", "karim": "Karim Benali"}
     l = {x["siren"]: x for x in d["lignes"]}["111111111"]
     assert (l["qui"], l["statut"], l["fait"], l["manuel"]) == ("", "a_faire", False, False)
     assert alice.post("/api/tva/suivi", headers=H, json={"siren": "111111111", "champ": "qui", "valeur": "karim"}).status_code == 200
